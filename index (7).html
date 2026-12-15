@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wie Social Media unser Leben verändert hat – Von Valentin Frydas (Klasse Rg2a)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.28) 0%, transparent 40%),
+                radial-gradient(circle at 88% 86%, rgba(99, 102, 241, 0.2) 0%, transparent 45%),
+                linear-gradient(145deg, #e0f2fe 0%, #f0f9ff 52%, #dbeafe 100%);
+            color: #0f172a;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        #stage-wrapper {
+            width: 100%;
+            height: calc(100vh - 60px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            overflow: hidden;
+            perspective: 1600px;
+        }
+
+        #slide-deck {
+            position: relative;
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            max-height: 100%;
+            background-color: #ffffff;
+            border-radius: 26px;
+            box-shadow:
+                0 34px 78px -16px rgba(2, 132, 199, 0.34),
+                0 12px 24px -10px rgba(15, 23, 42, 0.12),
+                0 0 0 1px rgba(14, 165, 233, 0.34);
+            overflow: hidden;
+        }
+
+        @media (max-aspect-ratio: 16/10) and (max-width: 900px) {
+            #slide-deck {
+                aspect-ratio: auto;
+                width: 100%;
+                height: 100%;
+                border-radius: 16px;
+            }
+        }
+
+        /* =============================================================
+           CINEMATIC VIDEO-INTRO TRAILER (18 SEKUNDEN · 5 SZENEN + AUDIO)
+           ============================================================= */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #020617;
+            color: #ffffff;
+            overflow: hidden;
+            transition:
+                opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.9s ease,
+                visibility 0s linear 1.05s;
+        }
+
+        #intro-screen.intro-exit {
+            opacity: 0;
+            transform: scale(1.16);
+            filter: blur(16px);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #intro-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .cinema-bar-top,
+        .cinema-bar-bottom {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: clamp(38px, 6.2vh, 66px);
+            background: rgba(2, 6, 23, 0.94);
+            backdrop-filter: blur(10px);
+            z-index: 20;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .cinema-bar-top {
+            top: 0;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+        }
+        .cinema-bar-bottom {
+            bottom: 0;
+            border-top: 1px solid rgba(56, 189, 248, 0.28);
+        }
+        #intro-screen.intro-exit .cinema-bar-top {
+            transform: translateY(-100%);
+        }
+        #intro-screen.intro-exit .cinema-bar-bottom {
+            transform: translateY(100%);
+        }
+
+        .intro-vignette {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at center, transparent 28%, rgba(2, 6, 23, 0.88) 100%),
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(255, 255, 255, 0.018) 0px,
+                    rgba(255, 255, 255, 0.018) 1px,
+                    transparent 1px,
+                    transparent 3px
+                );
+        }
+
+        .video-scene {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.88) translateY(24px);
+            filter: blur(12px);
+            pointer-events: none;
+            transition:
+                opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.82s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 0.72s ease;
+        }
+
+        .video-scene.scene-active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            filter: blur(0px);
+            pointer-events: auto;
+        }
+
+        .video-scene.scene-out {
+            opacity: 0;
+            transform: scale(1.14) translateY(-16px);
+            filter: blur(14px);
+            pointer-events: none;
+        }
+
+        .neon-title {
+            background: linear-gradient(135deg, #ffffff 0%, #bae6fd 38%, #38bdf8 70%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.45));
+        }
+
+        .credits-pill {
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.25));
+            border: 1px solid rgba(125, 211, 252, 0.52);
+            box-shadow: 0 0 36px rgba(14, 165, 233, 0.3);
+        }
+
+        .eq-bar {
+            width: 3px;
+            border-radius: 999px;
+            background: #38bdf8;
+            animation: eqPulse 0.85s ease-in-out infinite alternate;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.15s; height: 18px; }
+        .eq-bar:nth-child(3) { animation-delay: 0.35s; height: 11px; }
+        .eq-bar:nth-child(4) { animation-delay: 0.2s; height: 21px; }
+        .eq-bar:nth-child(5) { animation-delay: 0.45s; height: 13px; }
+
+        @keyframes eqPulse {
+            0% { transform: scaleY(0.32); opacity: 0.5; }
+            100% { transform: scaleY(1.18); opacity: 1; }
+        }
+
+        .start-btn-cinematic {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 60%, #4f46e5 100%);
+            box-shadow: 0 0 42px rgba(56, 189, 248, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+        .start-btn-cinematic:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 0 60px rgba(56, 189, 248, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        }
+
+        /* =============================================================
+           FOLIEN-DESIGN, ANIMATIONEN & INTERAKTIVER LIVE-POLL
+           ============================================================= */
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            padding: clamp(18px, 2.8vw, 38px) clamp(22px, 3.6vw, 50px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translate3d(76px, 0, 0) scale(0.95);
+            filter: blur(4px);
+            transition:
+                opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.42s ease,
+                visibility 0s linear 0.55s;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background:
+                radial-gradient(circle at 92% 8%, rgba(125, 211, 252, 0.52) 0%, transparent 40%),
+                radial-gradient(circle at 8% 92%, rgba(199, 210, 254, 0.5) 0%, transparent 44%),
+                linear-gradient(155deg, #ffffff 0%, #f8fafc 50%, #f0f9ff 100%);
+            will-change: transform, opacity;
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(2, 132, 199, 0.09) 1.1px, transparent 1.1px);
+            background-size: 24px 24px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .slide > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .slide.exit-left {
+            opacity: 0;
+            visibility: hidden;
+            transform: translate3d(-76px, 0, 0) scale(0.95);
+            filter: blur(4px);
+            z-index: 1;
+        }
+
+        .slide.exit-right {
+            opacity: 0;
+            visibility: hidden;
+            transform: translate3d(76px, 0, 0) scale(0.95);
+            filter: blur(4px);
+            z-index: 1;
+        }
+
+        .slide.from-prev {
+            transform: translate3d(-76px, 0, 0) scale(0.95);
+            filter: blur(4px);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translate3d(0, 0, 0) scale(1);
+            filter: blur(0px);
+            transition:
+                opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.4s ease,
+                visibility 0s linear 0s;
+            z-index: 2;
+        }
+
+        .slide .glass-card,
+        .slide .bg-white {
+            background: rgba(255, 255, 255, 0.92) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.11), 0 2px 6px -2px rgba(2, 132, 199, 0.07);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+        }
+
+        .slide .glass-card:hover,
+        .slide .bg-white:hover {
+            box-shadow: 0 18px 34px -12px rgba(2, 132, 199, 0.2), 0 4px 10px -2px rgba(2, 132, 199, 0.09);
+            border-color: #7dd3fc;
+        }
+
+        .anim-item {
+            opacity: 0;
+            transform: translateY(18px) scale(0.985);
+            transition:
+                opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .slide.active .anim-item {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .slide.active .anim-d1 { transition-delay: 0.08s; }
+        .slide.active .anim-d2 { transition-delay: 0.15s; }
+        .slide.active .anim-d3 { transition-delay: 0.22s; }
+        .slide.active .anim-d4 { transition-delay: 0.3s; }
+
+        .v-bar {
+            height: 0%;
+            transition: height 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .h-bar {
+            width: 0%;
+            transition: width 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .photo-frame {
+            box-shadow: 0 20px 42px -12px rgba(2, 132, 199, 0.3), 0 0 0 3px #ffffff;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+
+        .photo-frame:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 26px 48px -12px rgba(2, 132, 199, 0.38), 0 0 0 3px #ffffff;
+        }
+
+        .slide-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+            display: block;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .photo-frame:hover .slide-photo {
+            transform: scale(1.045);
+        }
+
+        .quiz-option {
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .quiz-option:hover:not(:disabled) {
+            border-color: #0284c7;
+            background-color: #f0f9ff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px -6px rgba(2, 132, 199, 0.28);
+        }
+
+        .slide::-webkit-scrollbar {
+            width: 5px;
+        }
+        .slide::-webkit-scrollbar-thumb {
+            background: #93c5fd;
+            border-radius: 9999px;
+        }
+    
+        /* Anschauliche Übergänge & dynamische Folien-Choreografie */
+        .slide {
+            transform-origin: center center;
+            transition:
+                opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.64s cubic-bezier(0.19, 1, 0.22, 1),
+                filter 0.48s ease,
+                visibility 0s linear 0.64s;
+        }
+
+        .slide.exit-left {
+            opacity: 0;
+            visibility: hidden;
+            transform: translate3d(-110px, 0, -90px) rotateY(7deg) scale(0.92);
+            filter: blur(5px);
+            z-index: 1;
+        }
+
+        .slide.exit-right {
+            opacity: 0;
+            visibility: hidden;
+            transform: translate3d(110px, 0, -90px) rotateY(-7deg) scale(0.92);
+            filter: blur(5px);
+            z-index: 1;
+        }
+
+        .slide.from-prev {
+            transform: translate3d(-110px, 0, -90px) rotateY(7deg) scale(0.92);
+            filter: blur(5px);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+            filter: blur(0px);
+            transition:
+                opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.64s cubic-bezier(0.19, 1, 0.22, 1),
+                filter 0.45s ease,
+                visibility 0s linear 0s;
+            z-index: 2;
+        }
+
+        /* Oberer Licht-Impulsstreifen beim Folienwechsel */
+        .slide-flash-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #0284c7, #6366f1);
+            z-index: 30;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .slide.active .slide-flash-bar {
+            animation: slideSweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes slideSweep {
+            0% { width: 0%; opacity: 0.95; }
+            70% { width: 100%; opacity: 0.85; }
+            100% { width: 100%; opacity: 0; }
+        }
+
+        /* Anschauliche Karten-Akzente & Hover-Tiefe */
+        .slide .glass-card:hover,
+        .slide .bg-white:hover {
+            transform: translateY(-2px);
+        }
+
+        .visual-tag-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+
+    </style>
+</head>
+<body class="antialiased flex flex-col select-none">
+
+    <!-- ========================================================= -->
+    <!-- CINEMATIC VIDEO-INTRO TRAILER (18 SEKUNDEN + SOUND-SYNTH)  -->
+    <!-- ========================================================= -->
+    <div id="intro-screen" role="dialog" aria-modal="true" aria-label="Video-Intro zur Präsentation">
+        <canvas id="intro-canvas"></canvas>
+        <div class="intro-vignette"></div>
+
+        <!-- Kino-Balken oben -->
+        <div class="cinema-bar-top flex items-center justify-between px-4 sm:px-8 text-[11px] sm:text-xs font-mono-tech tracking-widest text-sky-300/85">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                <span>INTRO · TRAILER</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-2">
+                <span>VON VALENTIN FRYDAS</span>
+                <span class="text-sky-600">|</span>
+                <span>KLASSE RG2A</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="intro-sound-btn" onclick="toggleIntroSound()" class="text-sky-200 hover:text-white px-2.5 py-0.5 rounded bg-white/10 border border-white/15 cursor-pointer transition">
+                    🔇 Ton aus
+                </button>
+                <button onclick="startPresentation()" class="text-sky-200 hover:text-white underline underline-offset-4 cursor-pointer">
+                    Überspringen ⏭
+                </button>
+            </div>
+        </div>
+
+        <!-- SZENE 1: EINLEITUNGS-FRAGE (0.0s – 3.6s) -->
+        <div id="v-scene-1" class="video-scene scene-active">
+            <p class="text-xs sm:text-sm font-mono-tech uppercase tracking-[0.35em] text-sky-400 mb-3">
+                Ein Blick auf unseren Alltag
+            </p>
+            <h2 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
+                Vom ersten Blick aufs Handy am Morgen bis spät in die Nacht …
+            </h2>
+            <div class="mt-5 h-0.5 w-28 bg-gradient-to-r from-transparent via-sky-400 to-transparent"></div>
+        </div>
+
+        <!-- SZENE 2: VON VALENTIN FRYDAS · KLASSE RG2A (3.6s – 7.4s) -->
+        <div id="v-scene-2" class="video-scene">
+            <p class="text-xs sm:text-sm font-mono-tech uppercase tracking-[0.35em] text-indigo-300 mb-3">
+                Von
+            </p>
+            <h2 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight neon-title">
+                Valentin Frydas
+            </h2>
+            <div class="mt-4 inline-flex items-center gap-2.5 px-5 py-2 rounded-full credits-pill text-sm sm:text-base font-bold text-sky-100">
+                <span>Klasse Rg2a</span>
+            </div>
+        </div>
+
+        <!-- SZENE 3: ZAHLEN-IMPACT 1 (7.4s – 11.0s) -->
+        <div id="v-scene-3" class="video-scene">
+            <p class="text-xs sm:text-sm font-mono-tech uppercase tracking-[0.3em] text-sky-300 mb-2">
+                Jeden Tag · Überall · In jeder Hosentasche
+            </p>
+            <div class="text-5xl sm:text-7xl lg:text-8xl font-black tracking-tighter text-white my-1">
+                3 Std. 44 Min.
+            </div>
+            <p class="text-base sm:text-2xl text-sky-200/90 font-medium max-w-xl mt-2">
+                So lange sind Jugendliche heute im Schnitt täglich online.
+            </p>
+        </div>
+
+        <!-- SZENE 4: ZAHLEN-IMPACT 2 / THEMEN-TEASER (11.0s – 14.4s) -->
+        <div id="v-scene-4" class="video-scene">
+            <p class="text-xs sm:text-sm font-mono-tech uppercase tracking-[0.3em] text-cyan-300 mb-3">
+                Vernetzung · Trends · Vergleichsdruck · Fakten
+            </p>
+            <h2 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white max-w-4xl leading-tight">
+                Was macht Social Media wirklich mit unserer Zeit, unserem Schlaf und unserem Kopf?
+            </h2>
+        </div>
+
+        <!-- SZENE 5: HAUPTTITEL-FINALE & START (ab 14.4s) -->
+        <div id="v-scene-5" class="video-scene">
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full credits-pill text-xs sm:text-sm font-bold tracking-wider uppercase text-sky-100 mb-5">
+                <span>Von Valentin Frydas</span>
+                <span class="text-sky-400">•</span>
+                <span>Klasse Rg2a</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl lg:text-7xl font-extrabold tracking-tight leading-[1.06] max-w-4xl neon-title">
+                Wie Social Media unser Leben verändert hat
+            </h1>
+
+            <p class="text-sm sm:text-xl text-slate-300 max-w-2xl mt-4 leading-relaxed">
+                Alltag · Echte Studien · Chancen & Risiken · Live-Klassen-Check & Quiz
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+                <button id="start-presentation-btn" onclick="startPresentation()" class="start-btn-cinematic inline-flex items-center gap-3 px-8 py-4 rounded-2xl text-white font-extrabold text-base sm:text-lg cursor-pointer">
+                    <span>Präsentation starten</span>
+                    <span class="text-lg">▶</span>
+                </button>
+                <button onclick="replayVideoIntro()" class="inline-flex items-center gap-2 px-5 py-4 rounded-2xl bg-white/10 hover:bg-white/18 border border-white/20 text-sky-100 font-bold text-sm sm:text-base transition cursor-pointer">
+                    <span>↻ Intro nochmal ansehen</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Kino-Balken unten mit Video-Timeline -->
+        <div class="cinema-bar-bottom flex items-center justify-between px-5 sm:px-8 gap-4">
+            <div class="flex items-center gap-1 h-5" aria-hidden="true">
+                <span class="eq-bar h-3"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+            </div>
+
+            <div class="flex-1 max-w-xl h-1.5 bg-white/15 rounded-full overflow-hidden">
+                <div id="video-timeline-bar" class="h-full bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-400 w-0 transition-all duration-150 ease-linear"></div>
+            </div>
+
+            <span id="video-timecode" class="text-[11px] sm:text-xs font-mono-tech text-sky-300 tabular-nums">00:00 / 00:18</span>
+        </div>
+    </div>
+
+    <!-- OBEN: FORTSCHRITTSBALKEN -->
+    <div class="w-full h-1.5 bg-sky-100 fixed top-0 left-0 z-40">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-600 via-sky-500 to-indigo-600 transition-all duration-500 ease-out" style="width: 3.7%;"></div>
+    </div>
+
+    <!-- HAUPTBÜHNE: 16:9 FOLIENSATZ -->
+    <main id="stage-wrapper" aria-label="Präsentationsfolien">
+        <div id="slide-deck">
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 1: EINSTIEGSFOLIE (LIVE-KLASSEN-UMFRAGE + FRAGEN)   -->
+            <!-- ========================================================= -->
+            <section class="slide active" data-time="0:00 – 1:15 Min." data-notes="Einstiegsfrage & Live-Umfrage mit der Klasse (ca. 1:15 Min.): Wir starten direkt interaktiv! Lasst die Klasse kurz abstimmen, wie viele Stunden sie heute schon am Handy war – das Balkendiagramm aktualisiert sich live.">
+                <div class="flex items-center justify-between border-b border-sky-200/80 pb-2.5">
+                    <span class="text-xs sm:text-sm font-bold tracking-wider uppercase text-sky-700">Einstieg · Live-Check mit der Klasse</span>
+                    <span class="text-xs sm:text-sm text-sky-700/75 font-semibold">Referat · Klasse Rg2a</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-7 items-center my-auto py-1">
+                    <div class="md:col-span-7 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="anim-item anim-d1 inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+                                Kurze Umfrage vorab
+                            </span>
+                            <span id="live-poll-total" class="anim-item anim-d1 text-xs font-mono-tech font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                0 Stimmen
+                            </span>
+                        </div>
+
+                        <h1 class="anim-item anim-d1 text-2xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+                            Wie sähe dein Tag ohne Social Media aus?
+                        </h1>
+
+                        <div class="anim-item anim-d2 space-y-2">
+                            <div class="p-3 rounded-xl bg-white border border-sky-200 flex items-center gap-3">
+                                <span class="w-6 h-6 rounded-lg bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                                <span class="text-xs sm:text-sm font-semibold text-slate-800">Welche App nutzt du am häufigsten – und wofür?</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-white border border-sky-200 flex items-center gap-3">
+                                <span class="w-6 h-6 rounded-lg bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                                <span class="text-xs sm:text-sm font-semibold text-slate-800">Wie lange warst du heute ca. schon am Handy? (Klick zum Abstimmen)</span>
+                            </div>
+                        </div>
+
+                        <!-- Live-Klassen-Balken -->
+                        <div class="anim-item anim-d3 bg-white border border-sky-200 rounded-xl p-3.5 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-sky-800">Live-Stimmungsbild der Klasse</span>
+                                <button onclick="resetClassPoll()" class="text-[11px] font-semibold text-sky-700 hover:text-sky-950 underline cursor-pointer">Reset</button>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="voteClassPoll('low')" class="px-2.5 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-sky-900 transition cursor-pointer">
+                                    +1 &lt; 1 Std.
+                                </button>
+                                <button onclick="voteClassPoll('mid')" class="px-2.5 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-sky-900 transition cursor-pointer">
+                                    +1 1–3 Std.
+                                </button>
+                                <button onclick="voteClassPoll('high')" class="px-2.5 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-sky-900 transition cursor-pointer">
+                                    +1 &gt; 3 Std.
+                                </button>
+                            </div>
+
+                            <div class="space-y-1.5 pt-1 text-xs">
+                                <div>
+                                    <div class="flex justify-between font-semibold text-slate-700 mb-0.5">
+                                        <span>Unter 1 Std.</span>
+                                        <span id="poll-label-low" class="font-mono-tech">0 (0%)</span>
+                                    </div>
+                                    <div class="w-full h-2 bg-sky-100 rounded-full overflow-hidden">
+                                        <div id="poll-bar-low" class="h-full bg-sky-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between font-semibold text-slate-700 mb-0.5">
+                                        <span>1 bis 3 Std.</span>
+                                        <span id="poll-label-mid" class="font-mono-tech">0 (0%)</span>
+                                    </div>
+                                    <div class="w-full h-2 bg-sky-100 rounded-full overflow-hidden">
+                                        <div id="poll-bar-mid" class="h-full bg-sky-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between font-semibold text-slate-700 mb-0.5">
+                                        <span>Über 3 Std.</span>
+                                        <span id="poll-label-high" class="font-mono-tech">0 (0%)</span>
+                                    </div>
+                                    <div class="w-full h-2 bg-sky-100 rounded-full overflow-hidden">
+                                        <div id="poll-bar-high" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 anim-item anim-d3">
+                        <div class="photo-frame aspect-[4/3] w-full rounded-2xl overflow-hidden border border-sky-200 bg-sky-50 shadow-sm">
+                            <img
+                                src="https://static.vecteezy.com/system/resources/previews/086/256/852/non_2x/group-of-young-teenage-high-school-students-smiling-and-having-fun-using-a-social-media-app-with-smartphones-university-classmates-watching-a-cellphone-friends-browsing-on-internet-with-a-phone-photo.jpg"
+                                alt="Jugendliche Schülerinnen und Schüler schauen gemeinsam auf ihre Smartphones"
+                                class="slide-photo"
+                                loading="eager"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            >
+                            <div class="hidden w-full h-full items-center justify-center p-6 text-center text-sky-700 text-sm">
+                                Foto: Jugendliche mit Smartphones
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5 text-right">Foto: Jugendliche mit Smartphones im Schulalltag</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Weiter mit Pfeil rechts, Leertaste oder Klick auf „Weiter →“</span>
+                    <span>Folie 1 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 2: TITELFOLIE                                       -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="1:15 – 2:15 Min." data-notes="Titel & Thema (ca. 1 Min.): Unser Hauptthema lautet: Wie Social Media unser Leben verändert hat. Wir schauen uns an, wie sich Alltag, Kommunikation, Lernen, Nachrichten und Freizeit verändert haben – gestützt auf echte Studienzahlen und mit einem Quiz am Schluss.">
+                <div class="flex items-center justify-between border-b border-sky-200/80 pb-2.5">
+                    <span class="text-xs sm:text-sm font-bold tracking-wider uppercase text-sky-700">Referat · Klasse Rg2a · ca. 20 Minuten</span>
+                    <span class="text-xs sm:text-sm text-sky-700/75 font-semibold">Medien & Alltag</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-10 items-center my-auto py-2">
+                    <div class="md:col-span-7 space-y-4">
+                        <h2 class="anim-item anim-d1 text-3xl sm:text-5xl lg:text-[50px] font-extrabold tracking-tight text-slate-900 leading-[1.1]">
+                            Wie Social Media unser Leben verändert hat
+                        </h2>
+                        <div class="anim-item anim-d2 w-16 h-1.5 bg-gradient-to-r from-sky-600 to-indigo-600 rounded-full"></div>
+                        <p class="anim-item anim-d2 text-base sm:text-xl text-slate-700 leading-relaxed">
+                            Veränderungen im Alltag, echte Zahlen, Chancen, Risiken, Tipps & Quiz
+                        </p>
+                        <div class="anim-item anim-d3 pt-1 flex flex-wrap gap-2.5 text-xs sm:text-sm text-slate-700">
+                            <span class="px-3.5 py-1.5 bg-white border border-sky-200 rounded-lg font-semibold shadow-2xs">Von Valentin Frydas</span>
+                            <span class="px-3.5 py-1.5 bg-white border border-sky-200 rounded-lg font-semibold shadow-2xs">Klasse Rg2a</span>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 anim-item anim-d3">
+                        <div class="photo-frame aspect-[4/3] w-full rounded-2xl overflow-hidden border border-sky-200 bg-sky-50 shadow-sm">
+                            <img
+                                src="https://images.pexels.com/photos/32944547/pexels-photo-32944547/free-photo-of-smartphone-display-with-app-notifications.jpeg?cs=tinysrgb&dpr=1&w=1000"
+                                alt="Nahaufnahme eines Smartphones mit Social-Media-Apps und Benachrichtigungen"
+                                class="slide-photo"
+                                loading="lazy"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            >
+                            <div class="hidden w-full h-full items-center justify-center p-6 text-center text-sky-700 text-sm">
+                                Foto: Freunde im Alltag
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5 text-right">Foto: Pexels / Social-Media-Apps auf dem Smartphone</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 2 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 3: GLIEDERUNG / ÜBERBLICK                           -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="2:15 – 3:00 Min." data-notes="Überblick (ca. 45 Sek.): Hier ist unser Ablauf: Erst Alltag & Zeitstrahl, dann vier Statistik-Folien mit Diagrammen, danach Chancen & Nachrichten, die Risiken, Schutz-Tipps, Fazit, Quellen – und zum Abschluss unser Quiz mit 7 Fragen.">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">Überblick</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">So ist unser Vortrag aufgebaut</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 my-auto py-1">
+                    <div class="anim-item anim-d1 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Teil 1 · Folien 4–5</span>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-1">Alltag & Zeitstrahl</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Früher vs. heute und wie Social Media groß wurde</p>
+                    </div>
+
+                    <div class="anim-item anim-d2 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Teil 2 · Folien 6–9</span>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-1">Echte Statistiken</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Online-Zeit, beliebte Apps, Nutzung & Schule</p>
+                    </div>
+
+                    <div class="anim-item anim-d3 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Teil 3 · Folien 10–12</span>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-1">Vorteile & Nachrichten</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Kontakte, Lernen, Hobbys & Infos im Netz</p>
+                    </div>
+
+                    <div class="anim-item anim-d3 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Teil 4 · Folien 13–16</span>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-1">Risiken & Probleme</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Vergleichsdruck, Schlaf, Mobbing & Daten</p>
+                    </div>
+
+                    <div class="anim-item anim-d4 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Teil 5 · Folien 17–19</span>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-1">Tipps, Fazit & Quellen</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Schutz im Netz, 4 Regeln & Studienquellen</p>
+                    </div>
+
+                    <div class="anim-item anim-d4 p-4 rounded-xl bg-sky-50 border border-sky-300 shadow-2xs">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-800">Teil 6 · Folien 20–27</span>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-1">Klassen-Quiz (7 Fragen)</h3>
+                        <p class="text-xs sm:text-sm text-slate-700 mt-1">4 Auswahlmöglichkeiten pro Frage mit Sofort-Check</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 3 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 4: FRÜHER VS. HEUTE (GEGENÜBERSTELLUNG)              -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="3:00 – 4:10 Min." data-notes="Früher vs. Heute (ca. 1:10 Min.): Früher musste man zu Hause am Festnetz anrufen oder sich fest auf dem Schulhof verabreden. Wer unterwegs war, war nicht erreichbar. Heute haben wir das Handy immer dabei, schreiben in Gruppenchats und bleiben auch mit Freunden in anderen Städten in Kontakt.">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">1 · Alltag & Zeitstrahl</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Früher vs. Heute: So hat sich der Alltag geändert</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 my-auto py-1">
+                    <div class="anim-item anim-d1 bg-white border border-sky-200 rounded-xl p-5 space-y-3 shadow-2xs">
+                        <div class="flex items-center justify-between border-b border-sky-100 pb-2">
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-700">Früher (ohne Social Media)</h3>
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded bg-sky-50 text-sky-800">Vor dem Smartphone</span>
+                        </div>
+                        <ul class="space-y-2.5 text-sm sm:text-base text-slate-700">
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-sky-400 mt-2 shrink-0"></span><span>Verabreden über Festnetztelefon oder feste Treffpunkte</span></li>
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-sky-400 mt-2 shrink-0"></span><span>Unterwegs meist nicht erreichbar</span></li>
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-sky-400 mt-2 shrink-0"></span><span>Wenig Ablenkung beim Lernen und Schlafen</span></li>
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-sky-400 mt-2 shrink-0"></span><span>Freizeit stärker draußen oder vor dem Fernseher</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="anim-item anim-d2 bg-white border border-sky-300 rounded-xl p-5 space-y-3 shadow-2xs">
+                        <div class="flex items-center justify-between border-b border-sky-100 pb-2">
+                            <h3 class="text-lg sm:text-xl font-bold text-sky-900">Heute (mit Social Media)</h3>
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded bg-sky-100 text-sky-800">Dauernd verbunden</span>
+                        </div>
+                        <ul class="space-y-2.5 text-sm sm:text-base text-slate-800">
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-sky-600 mt-2 shrink-0"></span><span>Sofort schreiben in Einzel- und Gruppenchats</span></li>
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-sky-600 mt-2 shrink-0"></span><span>Rund um die Uhr erreichbar über das Handy</span></li>
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-sky-600 mt-2 shrink-0"></span><span>Schneller Kontakt zu Freunden auch weit weg</span></li>
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-sky-600 mt-2 shrink-0"></span><span>Ständiger Strom aus Fotos, Videos und Nachrichten</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 4 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 5: ZEITSTRAHL DER ENTWICKLUNG                       -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="4:10 – 5:15 Min." data-notes="Zeitstrahl (ca. 1:05 Min.): In rund 20 Jahren hat sich Social Media extrem schnell gewandelt: von ersten Netzwerken und YouTube über mobile Messenger und Foto-Apps bis hin zu kurzen Videos und Feeds.">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">1 · Alltag & Zeitstrahl</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Wie schnell sich alles verändert hat</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 my-auto py-1">
+                    <div class="anim-item anim-d1 bg-white border border-sky-200 rounded-xl p-4 flex flex-col justify-between shadow-2xs">
+                        <div>
+                            <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded bg-sky-50 text-sky-800 border border-sky-200">2004 – 2006</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-2.5">Erste Netzwerke & Videos</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Social-Media-Seiten und YouTube starten – Videos werden für alle leicht abrufbar.</p>
+                        </div>
+                        <div class="h-1 w-full bg-sky-200 rounded-full mt-4"></div>
+                    </div>
+
+                    <div class="anim-item anim-d2 bg-white border border-sky-200 rounded-xl p-4 flex flex-col justify-between shadow-2xs">
+                        <div>
+                            <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded bg-sky-100 text-sky-800">2009 – 2012</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-2.5">Messenger & Foto-Apps</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">WhatsApp und Instagram machen Chatten und Fotos teilen auf dem Smartphone alltäglich.</p>
+                        </div>
+                        <div class="h-1 w-full bg-sky-400 rounded-full mt-4"></div>
+                    </div>
+
+                    <div class="anim-item anim-d3 bg-white border border-sky-200 rounded-xl p-4 flex flex-col justify-between shadow-2xs">
+                        <div>
+                            <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded bg-sky-200 text-sky-900">2016 – 2020</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-2.5">Kurze Videos & Reels</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">TikTok wird weltweit beliebt; kurze Clips und automatische Vorschläge prägen Feeds.</p>
+                        </div>
+                        <div class="h-1 w-full bg-sky-600 rounded-full mt-4"></div>
+                    </div>
+
+                    <div class="anim-item anim-d4 bg-white border border-sky-300 rounded-xl p-4 flex flex-col justify-between shadow-2xs">
+                        <div>
+                            <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded bg-sky-600 text-white">Heute</span>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-2.5">Immer & überall dabei</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Sprachnachrichten, Trends und Gruppenchats begleiten Schule, Freizeit und Infos.</p>
+                        </div>
+                        <div class="h-1 w-full bg-sky-700 rounded-full mt-4"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 5 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 6: STATISTIK 1 – TÄGLICHE ONLINE-ZEIT (SÄULEN)      -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="5:15 – 6:30 Min." data-notes="Statistik 1 (ca. 1:15 Min.): Die JIM-Studie zeigt für 12- bis 19-Jährige: 2019 waren es 205 Minuten pro Tag, 2020 stieg die Zeit stark auf 258 Minuten, 2022 lag sie bei 204 Minuten und aktuell bei rund 224 Minuten – also etwa 3 Stunden und 44 Minuten jeden Tag.">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">2 · Echte Statistiken (Diagramm 1)</span>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Tägliche Online-Zeit von Jugendlichen</h2>
+                    </div>
+                    <button onclick="replayCurrentChart()" class="text-xs font-semibold text-sky-800 hover:text-sky-950 bg-sky-100 hover:bg-sky-200 border border-sky-300 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                        ↻ Säulen abspielen
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-8 items-center my-auto py-1">
+                    <div class="md:col-span-7 bg-white border border-sky-200 rounded-xl p-4 sm:p-5 shadow-2xs">
+                        <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-3">Durchschnittliche Nutzungsdauer pro Tag in Minuten (12–19 Jahre)</p>
+
+                        <div class="h-44 sm:h-52 flex items-end justify-around gap-3 sm:gap-5 pt-5 border-b border-sky-300 px-2">
+                            <div class="flex flex-col items-center justify-end h-full w-1/4">
+                                <span class="text-xs sm:text-sm font-bold text-slate-800 mb-1">205 Min.</span>
+                                <div class="w-full max-w-[64px] h-full flex items-end bg-sky-50 rounded-t-md overflow-hidden">
+                                    <div class="v-bar w-full bg-sky-300 rounded-t-md" data-height="72%"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-center justify-end h-full w-1/4">
+                                <span class="text-xs sm:text-sm font-bold text-slate-800 mb-1">258 Min.</span>
+                                <div class="w-full max-w-[64px] h-full flex items-end bg-sky-50 rounded-t-md overflow-hidden">
+                                    <div class="v-bar w-full bg-sky-500 rounded-t-md" data-height="92%"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-center justify-end h-full w-1/4">
+                                <span class="text-xs sm:text-sm font-bold text-slate-800 mb-1">204 Min.</span>
+                                <div class="w-full max-w-[64px] h-full flex items-end bg-sky-50 rounded-t-md overflow-hidden">
+                                    <div class="v-bar w-full bg-sky-600 rounded-t-md" data-height="71%"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-center justify-end h-full w-1/4">
+                                <span class="text-xs sm:text-sm font-bold text-sky-800 mb-1">224 Min.</span>
+                                <div class="w-full max-w-[64px] h-full flex items-end bg-sky-50 rounded-t-md overflow-hidden">
+                                    <div class="v-bar w-full bg-sky-800 rounded-t-md" data-height="80%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-around gap-3 sm:gap-5 pt-2 text-center text-xs sm:text-sm font-semibold text-slate-700">
+                            <div class="w-1/4">2019<span class="block text-[11px] font-normal text-slate-500">3 Std. 25m</span></div>
+                            <div class="w-1/4">2020<span class="block text-[11px] font-normal text-slate-500">4 Std. 18m</span></div>
+                            <div class="w-1/4">2022<span class="block text-[11px] font-normal text-slate-500">3 Std. 24m</span></div>
+                            <div class="w-1/4 text-sky-800">Aktuell<span class="block text-[11px] font-normal text-sky-700">3 Std. 44m</span></div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 space-y-3">
+                        <div class="anim-item anim-d1 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-sky-700">3 Std. 44 Min.</div>
+                            <p class="text-xs sm:text-sm text-slate-700 mt-1">So lange sind Jugendliche heute im Schnitt <strong>jeden Tag</strong> im Netz.</p>
+                        </div>
+                        <div class="anim-item anim-d2 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <div class="text-xl sm:text-2xl font-extrabold text-slate-900">Über 26 Std. / Woche</div>
+                            <p class="text-xs sm:text-sm text-slate-700 mt-1">Das ist mehr als ein ganzer Tag pro Woche am Bildschirm.</p>
+                        </div>
+                        <div class="anim-item anim-d3 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-700">
+                            <strong>Quelle:</strong> JIM-Studie (mpfs)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 6 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 7: STATISTIK 2 – BELIEBTESTE APPS (BALKEN)           -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="6:30 – 7:45 Min." data-notes="Statistik 2 (ca. 1:15 Min.): WhatsApp liegt mit 94 % ganz vorne bei regelmäßiger Nutzung, gefolgt von Instagram (62 %), YouTube (58 %), TikTok (54 %) und Snapchat (49 %).">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">2 · Echte Statistiken (Diagramm 2)</span>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Die beliebtesten Apps im Jugendalltag</h2>
+                    </div>
+                    <button onclick="replayCurrentChart()" class="text-xs font-semibold text-sky-800 hover:text-sky-950 bg-sky-100 hover:bg-sky-200 border border-sky-300 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                        ↻ Balken abspielen
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-8 items-center my-auto py-1">
+                    <div class="md:col-span-7 bg-white border border-sky-200 rounded-xl p-4 sm:p-5 space-y-3 shadow-2xs">
+                        <p class="text-xs sm:text-sm font-semibold text-slate-600">Regelmäßige Nutzung (täglich / mehrmals pro Woche, in %)</p>
+
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                                <span>WhatsApp</span>
+                                <span class="text-sky-700">94 %</span>
+                            </div>
+                            <div class="w-full h-3.5 sm:h-4 bg-sky-50 rounded-md overflow-hidden">
+                                <div class="h-bar h-full bg-sky-800 rounded-md" data-width="94%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                                <span>Instagram</span>
+                                <span>62 %</span>
+                            </div>
+                            <div class="w-full h-3.5 sm:h-4 bg-sky-50 rounded-md overflow-hidden">
+                                <div class="h-bar h-full bg-sky-600 rounded-md" data-width="62%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                                <span>YouTube</span>
+                                <span>58 %</span>
+                            </div>
+                            <div class="w-full h-3.5 sm:h-4 bg-sky-50 rounded-md overflow-hidden">
+                                <div class="h-bar h-full bg-sky-500 rounded-md" data-width="58%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                                <span>TikTok</span>
+                                <span>54 %</span>
+                            </div>
+                            <div class="w-full h-3.5 sm:h-4 bg-sky-50 rounded-md overflow-hidden">
+                                <div class="h-bar h-full bg-cyan-600 rounded-md" data-width="54%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                                <span>Snapchat</span>
+                                <span>49 %</span>
+                            </div>
+                            <div class="w-full h-3.5 sm:h-4 bg-sky-50 rounded-md overflow-hidden">
+                                <div class="h-bar h-full bg-sky-400 rounded-md" data-width="49%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 space-y-3">
+                        <div class="anim-item anim-d1 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-base text-slate-800 font-medium"><strong>WhatsApp (94 %)</strong> verbindet fast alle für Chat, Schule und Gruppen.</p>
+                        </div>
+                        <div class="anim-item anim-d2 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-base text-slate-800 font-medium"><strong>Instagram, YouTube & TikTok</strong> stehen für kurze Clips, Trends und Unterhaltung.</p>
+                        </div>
+                        <div class="anim-item anim-d3 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-700">
+                            <strong>Quelle:</strong> JIM-Studie (mpfs)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 7 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 8: STATISTIK 3 – WOFÜR WIR ES NUTZEN (SÄULEN)        -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="7:45 – 8:50 Min." data-notes="Statistik 3 (ca. 1:05 Min.): 89 % chatten mit Freunden, 81 % schauen Videos, 52 % suchen Infos, und nur 24 % posten regelmäßig eigene Beiträge.">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">2 · Echte Statistiken (Diagramm 3)</span>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Wofür wir Social Media wirklich nutzen</h2>
+                    </div>
+                    <button onclick="replayCurrentChart()" class="text-xs font-semibold text-sky-800 hover:text-sky-950 bg-sky-100 hover:bg-sky-200 border border-sky-300 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                        ↻ Säulen abspielen
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-8 items-center my-auto py-1">
+                    <div class="md:col-span-7 bg-white border border-sky-200 rounded-xl p-4 sm:p-5 shadow-2xs">
+                        <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-3">Häufige Nutzungen von Jugendlichen (in Prozent)</p>
+
+                        <div class="h-44 sm:h-52 flex items-end justify-around gap-3 sm:gap-5 pt-5 border-b border-sky-300 px-2">
+                            <div class="flex flex-col items-center justify-end h-full w-1/4">
+                                <span class="text-xs sm:text-sm font-bold text-sky-800 mb-1">89 %</span>
+                                <div class="w-full max-w-[64px] h-full flex items-end bg-sky-50 rounded-t-md overflow-hidden">
+                                    <div class="v-bar w-full bg-sky-800 rounded-t-md" data-height="89%"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-center justify-end h-full w-1/4">
+                                <span class="text-xs sm:text-sm font-bold text-slate-800 mb-1">81 %</span>
+                                <div class="w-full max-w-[64px] h-full flex items-end bg-sky-50 rounded-t-md overflow-hidden">
+                                    <div class="v-bar w-full bg-sky-600 rounded-t-md" data-height="81%"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-center justify-end h-full w-1/4">
+                                <span class="text-xs sm:text-sm font-bold text-slate-800 mb-1">52 %</span>
+                                <div class="w-full max-w-[64px] h-full flex items-end bg-sky-50 rounded-t-md overflow-hidden">
+                                    <div class="v-bar w-full bg-sky-400 rounded-t-md" data-height="52%"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-center justify-end h-full w-1/4">
+                                <span class="text-xs sm:text-sm font-bold text-cyan-800 mb-1">24 %</span>
+                                <div class="w-full max-w-[64px] h-full flex items-end bg-sky-50 rounded-t-md overflow-hidden">
+                                    <div class="v-bar w-full bg-cyan-500 rounded-t-md" data-height="24%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-around gap-3 sm:gap-5 pt-2 text-center text-xs sm:text-sm font-semibold text-slate-700">
+                            <div class="w-1/4">Mit Freunden chatten</div>
+                            <div class="w-1/4">Videos schauen</div>
+                            <div class="w-1/4">Infos & News</div>
+                            <div class="w-1/4 text-cyan-800">Selbst posten</div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 space-y-3">
+                        <div class="anim-item anim-d1 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-base text-slate-800 font-medium">Die meisten nutzen Social Media vor allem zum <strong>Schreiben</strong> und <strong>Videos schauen</strong>.</p>
+                        </div>
+                        <div class="anim-item anim-d2 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-base text-slate-800 font-medium"><strong>Nur 24 %</strong> posten regelmäßig selbst – viele schauen eher zu.</p>
+                        </div>
+                        <div class="anim-item anim-d3 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-700">
+                            <strong>Quelle:</strong> JIM-Studie & Statista
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 8 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 9: STATISTIK 4 – SCHULABLENKUNG & NUTZUNG (BALKEN)   -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="8:50 – 10:00 Min." data-notes="Statistik 4 (ca. 1:10 Min.): 68 % sind mehrmals täglich aktiv, 56 % nutzen Videos oder Plattformen als Lernhilfe, aber 44 % lassen sich bei Hausaufgaben durchs Handy ablenken.">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">2 · Echte Statistiken (Diagramm 4)</span>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Alltag, Schule & Ablenkung in Zahlen</h2>
+                    </div>
+                    <button onclick="replayCurrentChart()" class="text-xs font-semibold text-sky-800 hover:text-sky-950 bg-sky-100 hover:bg-sky-200 border border-sky-300 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                        ↻ Balken abspielen
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-8 items-center my-auto py-1">
+                    <div class="md:col-span-7 bg-white border border-sky-200 rounded-xl p-4 sm:p-5 space-y-4 shadow-2xs">
+                        <p class="text-xs sm:text-sm font-semibold text-slate-600">Ausgewählte Werte aus Jugend- und Medienstudien (in %)</p>
+
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                                <span>Mehrmals täglich auf Social Media aktiv</span>
+                                <span class="text-sky-700">68 %</span>
+                            </div>
+                            <div class="w-full h-4 bg-sky-50 rounded-md overflow-hidden">
+                                <div class="h-bar h-full bg-sky-700 rounded-md" data-width="68%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                                <span>Videos / Plattformen als Lernhilfe genutzt</span>
+                                <span class="text-sky-600">56 %</span>
+                            </div>
+                            <div class="w-full h-4 bg-sky-50 rounded-md overflow-hidden">
+                                <div class="h-bar h-full bg-sky-500 rounded-md" data-width="56%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-900 mb-1">
+                                <span>Ablenkung bei Hausaufgaben durchs Handy</span>
+                                <span class="text-rose-600">44 %</span>
+                            </div>
+                            <div class="w-full h-4 bg-sky-50 rounded-md overflow-hidden">
+                                <div class="h-bar h-full bg-rose-500 rounded-md" data-width="44%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 space-y-3">
+                        <div class="anim-item anim-d1 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-base text-slate-800 font-medium">Social Media ist für die meisten ein <strong>fester Teil jedes Tages</strong>.</p>
+                        </div>
+                        <div class="anim-item anim-d2 p-4 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-base text-slate-800 font-medium">Es kann beim <strong>Lernen helfen</strong>, bremst aber auch oft die <strong>Konzentration</strong>.</p>
+                        </div>
+                        <div class="anim-item anim-d3 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-700">
+                            <strong>Quellen:</strong> JIM-Studie & Statista
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 9 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 10: CHANCEN – KONTAKTE & GEMEINSCHAFT               -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="10:00 – 11:00 Min." data-notes="Kontakte & Gemeinschaft (ca. 1 Min.): Man bleibt mit Freunden und Familie verbunden, auch über Entfernungen, und findet Gemeinschaft bei eigenen Interessen.">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">3 · Vorteile & Nachrichten</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Kontakte halten & Gemeinschaft finden</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center my-auto py-1">
+                    <div class="md:col-span-7 space-y-3">
+                        <div class="anim-item anim-d1 flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-600 mt-2 shrink-0"></span>
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium">Kontakt zu Freunden und Familie über große Entfernungen halten</p>
+                        </div>
+                        <div class="anim-item anim-d2 flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-600 mt-2 shrink-0"></span>
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium">Menschen mit denselben Hobbys und Interessen entdecken</p>
+                        </div>
+                        <div class="anim-item anim-d3 flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-600 mt-2 shrink-0"></span>
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium">Schnelle Absprachen für Klasse, Verein und Freizeit</p>
+                        </div>
+                        <div class="anim-item anim-d4 flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-600 mt-2 shrink-0"></span>
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium">Rückhalt und Austausch bei gemeinsamen Themen</p>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 anim-item anim-d3">
+                        <div class="photo-frame aspect-[4/3] w-full rounded-2xl overflow-hidden border border-sky-200 bg-sky-50 shadow-sm">
+                            <img
+                                src="https://images.pexels.com/photos/31951247/pexels-photo-31951247/free-photo-of-young-friends-smiling-outdoors-on-a-sunny-day.jpeg?auto=compress&w=1260&h=750&dpr=1"
+                                alt="Freunde verbringen gemeinsam Zeit im Freien"
+                                class="slide-photo"
+                                loading="lazy"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            >
+                            <div class="hidden w-full h-full items-center justify-center p-6 text-center text-sky-700 text-sm">
+                                Foto: Freunde gemeinsam
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5 text-right">Foto: Pexels / Gemeinsame Zeit mit Freunden</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 10 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 11: CHANCEN – LERNEN & KREATIVITÄT                   -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="11:00 – 11:55 Min." data-notes="Lernen & Kreativität (ca. 55 Sek.): Erklärvideos helfen beim Verstehen von Schulfächern, und man kann eigene kreative Projekte umsetzen.">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">3 · Vorteile & Nachrichten</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Lernen, Erklärvideos & eigene Ideen</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-auto py-1">
+                    <div class="anim-item anim-d1 bg-white border border-sky-200 rounded-xl p-5 shadow-2xs space-y-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Schule</span>
+                        <h3 class="text-lg font-bold text-slate-900">Erklärvideos nutzen</h3>
+                        <p class="text-sm text-slate-600">Schwierige Themen in Mathe, Sprachen oder Naturwissenschaften noch einmal in Ruhe verstehen.</p>
+                    </div>
+
+                    <div class="anim-item anim-d2 bg-white border border-sky-200 rounded-xl p-5 shadow-2xs space-y-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Kreativität</span>
+                        <h3 class="text-lg font-bold text-slate-900">Eigene Projekte teilen</h3>
+                        <p class="text-sm text-slate-600">Videos schneiden, Bilder bearbeiten, zeichnen oder Musik machen und Feedback bekommen.</p>
+                    </div>
+
+                    <div class="anim-item anim-d3 bg-white border border-sky-200 rounded-xl p-5 shadow-2xs space-y-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Inspiration</span>
+                        <h3 class="text-lg font-bold text-slate-900">Neues ausprobieren</h3>
+                        <p class="text-sm text-slate-600">Anregungen für Sportübungen, Rezepte, Bastelideen oder Hobbys finden.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 11 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 12: NACHRICHTEN & WELTGESCHEHEN                      -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="11:55 – 12:55 Min." data-notes="Nachrichten (ca. 1 Min.): Viele bekommen Infos heute schnell über Social Media, aber kurze Clips vereinfachen oft und Falschmeldungen verbreiten sich rasant.">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">3 · Vorteile & Nachrichten</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Nachrichten: Schnell informiert, aber vorsichtig sein</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center my-auto py-1">
+                    <div class="md:col-span-5 anim-item anim-d2">
+                        <div class="photo-frame aspect-[4/3] w-full rounded-2xl overflow-hidden border border-sky-200 bg-sky-50 shadow-sm">
+                            <img
+                                src="https://media.istockphoto.com/id/2262385785/photo/woman-having-worried-expression-reading-smartphone-notification.jpg?s=612x612&w=0&k=20&c=zBF2cc8fegcdqkzh2lOTfrr6P3kPztrxuNrHzCbtDMY="
+                                alt="Person liest aktuelle Nachrichten und Meldungen auf dem Smartphone"
+                                class="slide-photo"
+                                loading="lazy"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            >
+                            <div class="hidden w-full h-full items-center justify-center p-6 text-center text-sky-700 text-sm">
+                                Foto: Nachrichten am Smartphone
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5">Foto: iStock / Nachrichten und Meldungen auf dem Smartphone</p>
+                    </div>
+
+                    <div class="md:col-span-7 space-y-3">
+                        <div class="anim-item anim-d1 flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-600 mt-2 shrink-0"></span>
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium">Aktuelle Ereignisse sind oft schon nach wenigen Minuten im Feed</p>
+                        </div>
+                        <div class="anim-item anim-d2 flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-600 mt-2 shrink-0"></span>
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium">Jugendliche bekommen wichtige Themen wie Umwelt oder Schule mit</p>
+                        </div>
+                        <div class="anim-item anim-d3 flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-2 shrink-0"></span>
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium"><strong>Vorsicht:</strong> Kurze Videos lassen wichtige Hintergründe oft weg</p>
+                        </div>
+                        <div class="anim-item anim-d4 flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-600 mt-2 shrink-0"></span>
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium">Gerüchte und Falschmeldungen verbreiten sich extrem schnell</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 12 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 13: RISIKO 1 – VERGLEICHSDRUCK & FILTER              -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="12:55 – 13:50 Min." data-notes="Vergleichsdruck & Filter (ca. 55 Sek.): Filter und ausgesuchte Momente verzerren die Wirklichkeit und können das Selbstbild belasten.">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-600">4 · Risiken & Probleme</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Vergleichsdruck, Filter & Likes</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center my-auto py-1">
+                    <div class="md:col-span-7 space-y-3">
+                        <div class="anim-item anim-d1 p-3.5 rounded-xl bg-white border-l-4 border-l-rose-500 border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium"><strong>Filter & Bearbeitung:</strong> Viele Bilder zeigen keine echte Wirklichkeit</p>
+                        </div>
+                        <div class="anim-item anim-d2 p-3.5 rounded-xl bg-white border-l-4 border-l-rose-500 border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium"><strong>Ständiger Vergleich:</strong> Andere wirken immer glücklicher, schöner oder beliebter</p>
+                        </div>
+                        <div class="anim-item anim-d3 p-3.5 rounded-xl bg-white border-l-4 border-l-rose-500 border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium"><strong>Druck durch Likes & Aufrufe:</strong> Wenige Reaktionen können verunsichern</p>
+                        </div>
+                        <div class="anim-item anim-d4 p-3.5 rounded-xl bg-white border-l-4 border-l-rose-500 border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium"><strong>Folge:</strong> Zweifel am eigenen Aussehen und weniger Selbstbewusstsein</p>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 anim-item anim-d3">
+                        <div class="photo-frame aspect-[4/3] w-full rounded-2xl overflow-hidden border border-sky-200 bg-sky-50 shadow-sm">
+                            <img
+                                src="https://www.gottman.com/wp-content/uploads/2024/09/GettyImages-1500076836-1024x683.jpg"
+                                alt="Jugendliche schauen konzentriert auf ihre Smartphones"
+                                class="slide-photo"
+                                loading="lazy"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            >
+                            <div class="hidden w-full h-full items-center justify-center p-6 text-center text-sky-700 text-sm">
+                                Foto: Vergleichsdruck & Selbstbild
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5 text-right">Foto: Getty Images / Vergleichsdruck in sozialen Netzwerken</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 13 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 14: RISIKO 2 – SCHLAF, ABLENKUNG & ENDLOS-SCROLLEN    -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="13:50 – 14:45 Min." data-notes="Schlaf & Ablenkung (ca. 55 Sek.): Endlos-Feeds rauben abends Schlaf und stören tagsüber beim Lernen.">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-600">4 · Risiken & Probleme</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Endlos-Scrollen, Schlafmangel & Ablenkung</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center my-auto py-1">
+                    <div class="md:col-span-5 anim-item anim-d2">
+                        <div class="photo-frame aspect-[4/3] w-full rounded-2xl overflow-hidden border border-sky-200 bg-sky-50 shadow-sm">
+                            <img
+                                src="https://media.istockphoto.com/id/2187255452/photo/teenager-using-smartphone-sitting-on-bed-at-night.jpg?s=612x612&w=0&k=20&c=QZ62JwxDhA3FCMCgYtsBc1GvG_90ye7bl1R71nEkTGs="
+                                alt="Jugendlicher sitzt nachts im dunklen Zimmer auf dem Bett und schaut aufs Smartphone"
+                                class="slide-photo"
+                                loading="lazy"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            >
+                            <div class="hidden w-full h-full items-center justify-center p-6 text-center text-sky-700 text-sm">
+                                Foto: Handy am Abend im Bett
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5">Foto: iStock / Spätes Scrollen im dunklen Zimmer</p>
+                    </div>
+
+                    <div class="md:col-span-7 space-y-3">
+                        <div class="anim-item anim-d1 p-3.5 rounded-xl bg-white border-l-4 border-l-rose-500 border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium"><strong>Endlos-Feeds:</strong> Immer neue Clips lassen die Zeit vergessen</p>
+                        </div>
+                        <div class="anim-item anim-d2 p-3.5 rounded-xl bg-white border-l-4 border-l-rose-500 border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium"><strong>Schlechter Schlaf:</strong> Spätes Scrollen im Bett führt zu Müdigkeit in der Schule</p>
+                        </div>
+                        <div class="anim-item anim-d3 p-3.5 rounded-xl bg-white border-l-4 border-l-rose-500 border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium"><strong>Lernstörung:</strong> Jedes Pling reißt aus der Konzentration</p>
+                        </div>
+                        <div class="anim-item anim-d4 p-3.5 rounded-xl bg-white border-l-4 border-l-rose-500 border border-sky-200 shadow-2xs">
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium"><strong>Angst etwas zu verpassen:</strong> Ständiges Nachschauen in Chats</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 14 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 15: RISIKO 3 – CYBERMOBBING & HASSKOMMENTARE          -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="14:45 – 15:40 Min." data-notes="Cybermobbing & Streit (ca. 55 Sek.): Beleidigungen im Netz treffen rund um die Uhr, und im Chat entstehen schnell Missverständnisse.">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-600">4 · Risiken & Probleme</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Cybermobbing, Streit & Hass im Netz</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-auto py-1">
+                    <div class="anim-item anim-d1 bg-white border border-sky-200 rounded-xl p-5 shadow-2xs space-y-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Beleidigungen</span>
+                        <h3 class="text-lg font-bold text-slate-900">Fiese Kommentare</h3>
+                        <p class="text-sm text-slate-600">Abwertende Sprüche oder Hasskommentare treffen Menschen oft ohne Rücksicht.</p>
+                    </div>
+
+                    <div class="anim-item anim-d2 bg-white border border-sky-200 rounded-xl p-5 shadow-2xs space-y-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Rund um die Uhr</span>
+                        <h3 class="text-lg font-bold text-slate-900">Kein Rückzugsort</h3>
+                        <p class="text-sm text-slate-600">Mobbing hört nach Schulschluss nicht auf, sondern läuft in Chats und Gruppen weiter.</p>
+                    </div>
+
+                    <div class="anim-item anim-d3 bg-white border border-sky-200 rounded-xl p-5 shadow-2xs space-y-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Missverständnisse</span>
+                        <h3 class="text-lg font-bold text-slate-900">Streit im Chat</h3>
+                        <p class="text-sm text-slate-600">Ohne Tonfall und Mimik wirken Nachrichten schnell unfreundlich oder falsch.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 15 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 16: RISIKO 4 – DATEN & VORSCHLÄGE                    -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="15:40 – 16:30 Min." data-notes="Daten & Vorschläge (ca. 50 Sek.): Apps merken, was wir ansehen und liken, zeigen uns immer mehr davon und sammeln Nutzungsdaten.">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-rose-600">4 · Risiken & Probleme</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Wie Apps unser Verhalten steuern</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center my-auto py-1">
+                    <div class="md:col-span-7 space-y-3">
+                        <div class="anim-item anim-d1 flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-600 mt-2 shrink-0"></span>
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium">Apps merken, welche Videos wir lange ansehen oder liken</p>
+                        </div>
+                        <div class="anim-item anim-d2 flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-600 mt-2 shrink-0"></span>
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium">Danach schlagen sie gezielt ähnliche Inhalte vor, damit wir dranbleiben</p>
+                        </div>
+                        <div class="anim-item anim-d3 flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-500 mt-2 shrink-0"></span>
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium">Man sieht oft immer nur dieselbe Meinung oder Stimmung</p>
+                        </div>
+                        <div class="anim-item anim-d4 flex items-start gap-3.5 p-3.5 rounded-xl bg-white border border-sky-200 shadow-2xs">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 mt-2 shrink-0"></span>
+                            <p class="text-sm sm:text-lg text-slate-800 font-medium">Persönliche Daten und Standorte gut schützen</p>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 anim-item anim-d3">
+                        <div class="photo-frame aspect-[4/3] w-full rounded-2xl overflow-hidden border border-sky-200 bg-sky-50 shadow-sm">
+                            <img
+                                src="https://us.images.westend61.de/0001457010pw/young-collage-student-using-computer-and-mobile-device-studying-CAVF89233.jpg"
+                                alt="Jugendlicher lernt am Schreibtisch mit Laptop und Smartphone"
+                                class="slide-photo"
+                                loading="lazy"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            >
+                            <div class="hidden w-full h-full items-center justify-center p-6 text-center text-sky-700 text-sm">
+                                Foto: Digitale Mediennutzung
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5 text-right">Foto: Westend61 / Digitale Medien im Alltag</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 16 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 17: TIPPS GEGEN FAKE NEWS & CYBERMOBBING              -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="16:30 – 17:20 Min." data-notes="Tipps (ca. 50 Sek.): Fake News gegenprüfen statt sofort teilen; bei Mobbing Screenshots sichern, blockieren, melden und Hilfe holen.">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">5 · Schutz-Tipps, Fazit & Quellen</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Fake News prüfen & bei Mobbing handeln</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-auto py-1">
+                    <div class="anim-item anim-d1 bg-white border border-sky-200 rounded-xl p-5 shadow-2xs space-y-3">
+                        <div class="border-b border-sky-100 pb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Falschmeldungen</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">Fake News erkennen</h3>
+                        </div>
+                        <ul class="space-y-2.5 text-sm sm:text-base text-slate-800">
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-sky-600 mt-2 shrink-0"></span><span><strong>Absender prüfen:</strong> Wer hat den Beitrag erstellt?</span></li>
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-sky-600 mt-2 shrink-0"></span><span><strong>Gegenprüfen:</strong> Berichten auch seriöse News-Seiten darüber?</span></li>
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-sky-600 mt-2 shrink-0"></span><span><strong>Nicht sofort teilen:</strong> Erst nachdenken, bevor man weiterleitet</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="anim-item anim-d2 bg-white border border-sky-200 rounded-xl p-5 shadow-2xs space-y-3">
+                        <div class="border-b border-sky-100 pb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Hilfe & Schutz</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">Bei Cybermobbing reagieren</h3>
+                        </div>
+                        <ul class="space-y-2.5 text-sm sm:text-base text-slate-800">
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-rose-500 mt-2 shrink-0"></span><span><strong>Beweise sichern:</strong> Screenshots von Nachrichten machen</span></li>
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-rose-500 mt-2 shrink-0"></span><span><strong>Melden & sperren:</strong> Beiträge melden und Person blockieren</span></li>
+                            <li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-rose-500 mt-2 shrink-0"></span><span><strong>Hilfe holen:</strong> Eltern, Lehrkräfte oder Vertrauenspersonen ansprechen</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Tipps nach klicksafe.de</span>
+                    <span>Folie 17 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 18: FAZIT – 4 EINFACHE ALLTAGSREGELN                  -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="17:20 – 18:05 Min." data-notes="Fazit (ca. 45 Sek.): Social Media ist ein nützliches Werkzeug, wenn wir selbst die Grenzen setzen – beim Lernen, abends beim Schlafen und bei echten Treffen.">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">5 · Schutz-Tipps, Fazit & Quellen</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Fazit: 4 einfache Regeln für den Alltag</h2>
+                </div>
+
+                <div class="my-auto space-y-4 py-1">
+                    <div class="anim-item anim-d1 bg-white border-l-4 border-l-sky-600 border border-sky-200 rounded-xl p-4 shadow-2xs">
+                        <p class="text-base sm:text-lg font-bold text-slate-900">
+                            „Social Media ist ein nützliches Werkzeug – wenn wir selbst bestimmen, wie viel Zeit wir darin verbringen.“
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="anim-item anim-d2 p-3.5 rounded-xl bg-white border border-sky-200 flex items-start gap-3 shadow-2xs">
+                            <span class="w-6 h-6 rounded-md bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Handypause beim Lernen</h3>
+                                <p class="text-xs sm:text-sm text-slate-600">Bei Hausaufgaben lautlos stellen oder weglegen</p>
+                            </div>
+                        </div>
+
+                        <div class="anim-item anim-d2 p-3.5 rounded-xl bg-white border border-sky-200 flex items-start gap-3 shadow-2xs">
+                            <span class="w-6 h-6 rounded-md bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Abends rechtzeitig aus</h3>
+                                <p class="text-xs sm:text-sm text-slate-600">Vor dem Schlafen Pause machen für erholsamen Schlaf</p>
+                            </div>
+                        </div>
+
+                        <div class="anim-item anim-d3 p-3.5 rounded-xl bg-white border border-sky-200 flex items-start gap-3 shadow-2xs">
+                            <span class="w-6 h-6 rounded-md bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Inhalte kritisch prüfen</h3>
+                                <p class="text-xs sm:text-sm text-slate-600">Filter, perfekte Bilder und Gerüchte hinterfragen</p>
+                            </div>
+                        </div>
+
+                        <div class="anim-item anim-d3 p-3.5 rounded-xl bg-white border border-sky-200 flex items-start gap-3 shadow-2xs">
+                            <span class="w-6 h-6 rounded-md bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Echte Treffen zuerst</h3>
+                                <p class="text-xs sm:text-sm text-slate-600">Persönliche Gespräche und Hobbys draußen bleiben wichtig</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Wie Social Media unser Leben verändert hat</span>
+                    <span>Folie 18 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIE 19: QUELLENVERZEICHNIS                              -->
+            <!-- ========================================================= -->
+            <section class="slide" data-time="18:05 – 18:35 Min." data-notes="Quellen (ca. 30 Sek.): Das sind unsere Quellen – danach starten wir direkt mit unserem Quiz für die Klasse!">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">5 · Schutz-Tipps, Fazit & Quellen</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Quellenverzeichnis</h2>
+                </div>
+
+                <div class="my-auto space-y-3.5 py-1">
+                    <div class="anim-item anim-d1 bg-white border border-sky-200 rounded-xl p-4 sm:p-5 shadow-2xs">
+                        <ul class="space-y-2 text-xs sm:text-sm text-slate-800">
+                            <li>• <strong>JIM-Studie (Jugend, Information, Medien)</strong> – Medienpädagogischer Forschungsverbund Südwest (mpfs.de)</li>
+                            <li>• <strong>klicksafe.de</strong> – Initiative für mehr Sicherheit im Netz (klicksafe.de)</li>
+                            <li>• <strong>Statista</strong> – Statistiken zur Social-Media-Nutzung (de.statista.com)</li>
+                            <li>• <strong>DAK-Gesundheit</strong> – Studien & Infos zu Bildschirmzeit und Schlaf bei Jugendlichen (dak.de)</li>
+                            <li>• <strong>Bildnachweise:</strong> MedPage Today, Pexels, Magnific, Renewal Centers, iStock</li>
+                        </ul>
+                    </div>
+
+                    <div class="anim-item anim-d2 bg-sky-100/80 border border-sky-300 rounded-xl p-3.5 text-center">
+                        <p class="text-sm sm:text-lg font-bold text-sky-950">
+                            Gleich folgt unser Quiz mit 7 Fragen – wer kennt die Antworten?
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Referat · Klasse Rg2a</span>
+                    <span>Folie 19 von 27</span>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- FOLIEN 20–26: INTERAKTIVES QUIZ (7 FRAGEN, 4 ANTWORTEN)     -->
+            <!-- ========================================================= -->
+
+            <!-- QUIZ FRAGE 1 (FOLIE 20) -->
+            <section class="slide" data-time="18:35 – 18:50 Min." data-notes="Quiz Frage 1: Welche App nutzen Jugendliche laut Statistik am häufigsten regelmäßig? Richtig ist WhatsApp (94 %).">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">6 · Klassen-Quiz · Frage 1 von 7</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">4 Auswahlmöglichkeiten</span>
+                </div>
+
+                <div class="my-auto space-y-3.5 py-1" data-quiz-question="q1" data-correct="0">
+                    <h2 class="anim-item anim-d1 text-xl sm:text-3xl font-bold text-slate-900">1. Welche App nutzen Jugendliche laut Statistik am häufigsten regelmäßig?</h2>
+
+                    <div class="anim-item anim-d2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="answerQuiz(this, 0)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            A) WhatsApp
+                        </button>
+                        <button onclick="answerQuiz(this, 1)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            B) TikTok
+                        </button>
+                        <button onclick="answerQuiz(this, 2)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            C) Snapchat
+                        </button>
+                        <button onclick="answerQuiz(this, 3)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            D) YouTube
+                        </button>
+                    </div>
+
+                    <div class="quiz-feedback hidden p-3 rounded-xl text-sm font-semibold border"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Klicke auf eine Antwortmöglichkeit</span>
+                    <span>Folie 20 von 27</span>
+                </div>
+            </section>
+
+            <!-- QUIZ FRAGE 2 (FOLIE 21) -->
+            <section class="slide" data-time="18:50 – 19:05 Min." data-notes="Quiz Frage 2: Etwa wie viel Zeit verbringen Jugendliche aktuell im Schnitt pro Tag online? Richtig ist rund 3 Stunden und 44 Minuten (ca. 224 Minuten).">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">6 · Klassen-Quiz · Frage 2 von 7</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">4 Auswahlmöglichkeiten</span>
+                </div>
+
+                <div class="my-auto space-y-3.5 py-1" data-quiz-question="q2" data-correct="2">
+                    <h2 class="anim-item anim-d1 text-xl sm:text-3xl font-bold text-slate-900">2. Wie viel Zeit sind Jugendliche aktuell im Schnitt pro Tag online?</h2>
+
+                    <div class="anim-item anim-d2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="answerQuiz(this, 0)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            A) Etwa 1 Stunde
+                        </button>
+                        <button onclick="answerQuiz(this, 1)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            B) Etwa 2 Stunden
+                        </button>
+                        <button onclick="answerQuiz(this, 2)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            C) Etwa 3 Stunden und 44 Minuten
+                        </button>
+                        <button onclick="answerQuiz(this, 3)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            D) Über 6 Stunden
+                        </button>
+                    </div>
+
+                    <div class="quiz-feedback hidden p-3 rounded-xl text-sm font-semibold border"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Klicke auf eine Antwortmöglichkeit</span>
+                    <span>Folie 21 von 27</span>
+                </div>
+            </section>
+
+            <!-- QUIZ FRAGE 3 (FOLIE 22) -->
+            <section class="slide" data-time="19:05 – 19:20 Min." data-notes="Quiz Frage 3: Posten die meisten Jugendlichen regelmäßig eigene Beiträge? Nein – nur rund 24 % posten regelmäßig selbst; viele schauen eher zu oder chatten.">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">6 · Klassen-Quiz · Frage 3 von 7</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">4 Auswahlmöglichkeiten</span>
+                </div>
+
+                <div class="my-auto space-y-3.5 py-1" data-quiz-question="q3" data-correct="1">
+                    <h2 class="anim-item anim-d1 text-xl sm:text-3xl font-bold text-slate-900">3. Wie viele Jugendliche posten laut Statistik regelmäßig eigene Beiträge?</h2>
+
+                    <div class="anim-item anim-d2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="answerQuiz(this, 0)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            A) Über 80 %
+                        </button>
+                        <button onclick="answerQuiz(this, 1)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            B) Nur rund 24 %
+                        </button>
+                        <button onclick="answerQuiz(this, 2)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            C) Genau 50 %
+                        </button>
+                        <button onclick="answerQuiz(this, 3)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            D) Niemand postet eigene Inhalte
+                        </button>
+                    </div>
+
+                    <div class="quiz-feedback hidden p-3 rounded-xl text-sm font-semibold border"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Klicke auf eine Antwortmöglichkeit</span>
+                    <span>Folie 22 von 27</span>
+                </div>
+            </section>
+
+            <!-- QUIZ FRAGE 4 (FOLIE 23) -->
+            <section class="slide" data-time="19:20 – 19:35 Min." data-notes="Quiz Frage 4: Was hilft am besten, wenn man bei Hausaufgaben nicht abgelenkt werden möchte? Handy lautlos stellen oder weglegen.">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">6 · Klassen-Quiz · Frage 4 von 7</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">4 Auswahlmöglichkeiten</span>
+                </div>
+
+                <div class="my-auto space-y-3.5 py-1" data-quiz-question="q4" data-correct="3">
+                    <h2 class="anim-item anim-d1 text-xl sm:text-3xl font-bold text-slate-900">4. Was hilft am besten gegen Ablenkung bei den Hausaufgaben?</h2>
+
+                    <div class="anim-item anim-d2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="answerQuiz(this, 0)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            A) Ton lauter drehen
+                        </button>
+                        <button onclick="answerQuiz(this, 1)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            B) Gruppenchat offen lassen
+                        </button>
+                        <button onclick="answerQuiz(this, 2)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            C) Alle 5 Minuten Clips schauen
+                        </button>
+                        <button onclick="answerQuiz(this, 3)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            D) Handy lautlos stellen oder weglegen
+                        </button>
+                    </div>
+
+                    <div class="quiz-feedback hidden p-3 rounded-xl text-sm font-semibold border"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Klicke auf eine Antwortmöglichkeit</span>
+                    <span>Folie 23 von 27</span>
+                </div>
+            </section>
+
+            <!-- QUIZ FRAGE 5 (FOLIE 24) -->
+            <section class="slide" data-time="19:35 – 19:45 Min." data-notes="Quiz Frage 5: Wie sollte man mit einer auffälligen Nachricht oder einem Gerücht umgehen? Absender prüfen, gegenprüfen und nicht sofort weiterleiten.">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">6 · Klassen-Quiz · Frage 5 von 7</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">4 Auswahlmöglichkeiten</span>
+                </div>
+
+                <div class="my-auto space-y-3.5 py-1" data-quiz-question="q5" data-correct="1">
+                    <h2 class="anim-item anim-d1 text-xl sm:text-3xl font-bold text-slate-900">5. Was ist bei möglichen Fake News im Netz richtig?</h2>
+
+                    <div class="anim-item anim-d2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="answerQuiz(this, 0)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            A) Sofort in alle Chats teilen
+                        </button>
+                        <button onclick="answerQuiz(this, 1)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            B) Absender & seriöse Quellen prüfen
+                        </button>
+                        <button onclick="answerQuiz(this, 2)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            C) Alles glauben, was viele Likes hat
+                        </button>
+                        <button onclick="answerQuiz(this, 3)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            D) Nur auf den Titel achten
+                        </button>
+                    </div>
+
+                    <div class="quiz-feedback hidden p-3 rounded-xl text-sm font-semibold border"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Klicke auf eine Antwortmöglichkeit</span>
+                    <span>Folie 24 von 27</span>
+                </div>
+            </section>
+
+            <!-- QUIZ FRAGE 6 (FOLIE 25) -->
+            <section class="slide" data-time="19:45 – 19:55 Min." data-notes="Quiz Frage 6: Was gehört bei Cybermobbing zu den wichtigen Schritten? Screenshots sichern, melden/blockieren und Hilfe bei Vertrauenspersonen holen.">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">6 · Klassen-Quiz · Frage 6 von 7</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">4 Auswahlmöglichkeiten</span>
+                </div>
+
+                <div class="my-auto space-y-3.5 py-1" data-quiz-question="q6" data-correct="2">
+                    <h2 class="anim-item anim-d1 text-xl sm:text-3xl font-bold text-slate-900">6. Was ist bei Cybermobbing eine sinnvolle Reaktion?</h2>
+
+                    <div class="anim-item anim-d2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="answerQuiz(this, 0)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            A) Alles für sich behalten und schweigen
+                        </button>
+                        <button onclick="answerQuiz(this, 1)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            B) Mit Beleidigungen zurückschreiben
+                        </button>
+                        <button onclick="answerQuiz(this, 2)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            C) Screenshots sichern, melden & Hilfe holen
+                        </button>
+                        <button onclick="answerQuiz(this, 3)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            D) Das Problem ignorieren und weiterscrollen
+                        </button>
+                    </div>
+
+                    <div class="quiz-feedback hidden p-3 rounded-xl text-sm font-semibold border"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Klicke auf eine Antwortmöglichkeit</span>
+                    <span>Folie 25 von 27</span>
+                </div>
+            </section>
+
+            <!-- QUIZ FRAGE 7 (FOLIE 26) -->
+            <section class="slide" data-time="19:55 – 20:00 Min." data-notes="Quiz Frage 7: Warum entstehen auf Social Media oft Vergleichsdruck und Schlafmangel? Filter/ausgesuchte Momente und spätes Endlos-Scrollen.">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">6 · Klassen-Quiz · Frage 7 von 7</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">4 Auswahlmöglichkeiten</span>
+                </div>
+
+                <div class="my-auto space-y-3.5 py-1" data-quiz-question="q7" data-correct="0">
+                    <h2 class="anim-item anim-d1 text-xl sm:text-3xl font-bold text-slate-900">7. Was verstärkt Vergleichsdruck und Schlafmangel im Alltag?</h2>
+
+                    <div class="anim-item anim-d2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="answerQuiz(this, 0)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            A) Filter-Bilder & spätes Endlos-Scrollen
+                        </button>
+                        <button onclick="answerQuiz(this, 1)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            B) Gemeinsames Sporttreiben im Verein
+                        </button>
+                        <button onclick="answerQuiz(this, 2)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            C) Feste Schlafenszeiten ohne Handy
+                        </button>
+                        <button onclick="answerQuiz(this, 3)" class="quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer">
+                            D) Erklärvideos für den Unterricht
+                        </button>
+                    </div>
+
+                    <div class="quiz-feedback hidden p-3 rounded-xl text-sm font-semibold border"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Klicke auf eine Antwortmöglichkeit</span>
+                    <span>Folie 26 von 27</span>
+                </div>
+            </section>
+
+            <!-- FOLIE 27: QUIZ-AUSWERTUNG & ABSCHLUSS -->
+            <section class="slide" data-time="Abschluss" data-notes="Quiz-Auswertung & Abschluss: Hier seht ihr, wie viele der 7 Fragen richtig beantwortet wurden. Danke an alle fürs Mitmachen und für eure Aufmerksamkeit!">
+                <div>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">6 · Klassen-Quiz · Auswertung</span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">Quiz-Ergebnis & Abschluss</h2>
+                </div>
+
+                <div class="my-auto space-y-4 py-1">
+                    <div class="anim-item anim-d1 bg-white border border-sky-200 rounded-2xl p-5 text-center shadow-2xs space-y-2">
+                        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-700">Euer Ergebnis</p>
+                        <div id="quiz-score-display" class="text-3xl sm:text-5xl font-extrabold text-sky-800">0 von 7 richtig</div>
+                        <p id="quiz-summary-text" class="text-sm sm:text-base text-slate-700">Beantwortet die 7 Quiz-Fragen auf den vorherigen Folien, um euren Punktestand zu sehen.</p>
+                        <div class="pt-2">
+                            <button onclick="resetAllQuiz()" class="text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 transition cursor-pointer">
+                                ↻ Quiz zurücksetzen
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="anim-item anim-d2 bg-sky-100/80 border border-sky-300 rounded-xl p-4 text-center">
+                        <p class="text-base sm:text-xl font-bold text-sky-950">
+                            Vielen Dank fürs Mitmachen und für eure Aufmerksamkeit!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-sky-200/80">
+                    <span>Referat · Klasse Rg2a</span>
+                    <span>Folie 27 von 27</span>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- FOLIENÜBERSICHT-MODAL -->
+    <div id="overview-modal" class="hidden fixed inset-0 bg-sky-950/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-sky-950 border border-sky-700 rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-sky-800">
+                <h3 class="text-base sm:text-lg font-bold text-white">Folienübersicht (27 Folien · inkl. 7 Quiz-Fragen)</h3>
+                <button onclick="toggleOverview()" class="text-xs sm:text-sm text-sky-200 hover:text-white px-2.5 py-1 rounded-md bg-sky-900 cursor-pointer">Schließen ✕</button>
+            </div>
+            <div id="overview-grid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- VORTRAGSNOTIZEN-LEISTE -->
+    <div id="notes-drawer" class="hidden fixed bottom-14 left-1/2 -translate-x-1/2 w-[94%] max-w-4xl bg-sky-950/95 text-sky-50 border border-sky-700 rounded-xl p-4 shadow-2xl z-40">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <div class="flex items-center gap-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Sprecher-Notizen</span>
+                <span id="notes-time-badge" class="text-xs font-semibold px-2 py-0.5 rounded bg-sky-900 border border-sky-700 text-sky-200">Richtzeit: 0:00 – 1:15 Min.</span>
+            </div>
+            <button onclick="toggleNotes()" class="text-xs text-sky-300 hover:text-white cursor-pointer">Schließen ✕</button>
+        </div>
+        <p id="notes-text" class="text-sm text-sky-100 leading-relaxed"></p>
+    </div>
+
+    <!-- UNTERE STEUERLEISTE (HELLBLAU / WEISS PASSEND ZUM STIL) -->
+    <footer class="h-14 w-full bg-white/95 backdrop-blur-xs border-t border-sky-200 px-3 sm:px-6 flex items-center justify-between text-slate-800 z-30 gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <button onclick="showIntro()" class="text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 transition cursor-pointer" title="Zurück zum Start-Intro">
+                Intro
+            </button>
+            <button id="notes-btn" onclick="toggleNotes()" class="text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 transition cursor-pointer">
+                Notizen
+            </button>
+            <button onclick="toggleOverview()" class="text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 transition cursor-pointer">
+                Übersicht
+            </button>
+            <button onclick="replayCurrentVisuals()" class="hidden xl:inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 transition cursor-pointer" title="Animationen & Diagramme dieser Folie erneut abspielen">
+                ✨ Effekt
+            </button>
+
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button id="prev-btn" onclick="prevSlide()" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 disabled:opacity-35 disabled:pointer-events-none border border-sky-200 text-sky-900 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Vorherige Folie (Pfeil links)">
+                ← Zurück
+            </button>
+
+            <span id="slide-indicator" class="text-xs sm:text-sm font-bold tabular-nums text-sky-950 min-w-[64px] text-center">
+                1 / 27
+            </span>
+
+            <button id="next-btn" onclick="nextSlide()" class="px-3 sm:px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-35 disabled:pointer-events-none text-white text-xs sm:text-sm font-semibold transition cursor-pointer" title="Nächste Folie (Pfeil rechts / Leertaste)">
+                Weiter →
+            </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <div class="hidden md:flex items-center gap-1.5 bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1">
+                <span id="timer-display" class="text-xs font-mono-tech font-bold text-sky-700 tabular-nums" title="20-Minuten-Vortragstimer">20:00</span>
+                <button id="timer-toggle-btn" onclick="toggleTimer()" class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 cursor-pointer">Start</button>
+                <button onclick="resetTimer()" class="text-[11px] text-sky-700 hover:text-sky-950 px-1 cursor-pointer" title="Timer zurücksetzen">↺</button>
+            </div>
+            <button id="fullscreen-btn" onclick="toggleFullscreen()" class="text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 transition cursor-pointer">
+                Vollbild
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        const introScreen = document.getElementById('intro-screen');
+        let isIntroOpen = true;
+        let introTimeouts = [];
+        let introTimelineInterval = null;
+        const INTRO_TOTAL_MS = 18000;
+
+        // WebAudio Ambient Synth für den Intro-Trailer (optional per Klick aktivierbar)
+        let audioCtx = null;
+        let ambientInterval = null;
+        let isSoundEnabled = false;
+
+        function playTrailerPulse(freq = 220, duration = 0.45, type = 'triangle', gainPeak = 0.05) {
+            if (!isSoundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            } catch (e) {}
+        }
+
+        function startAmbientLoop() {
+            stopAmbientLoop();
+            if (!isSoundEnabled) return;
+            const notes = [146.83, 174.61, 220.00, 261.63, 293.66, 220.00];
+            let step = 0;
+            playTrailerPulse(notes[0], 0.65, 'sine', 0.045);
+            ambientInterval = setInterval(() => {
+                if (!isSoundEnabled || !isIntroOpen) return;
+                step = (step + 1) % notes.length;
+                playTrailerPulse(notes[step], 0.6, 'sine', 0.04);
+            }, 680);
+        }
+
+        function stopAmbientLoop() {
+            if (ambientInterval) {
+                clearInterval(ambientInterval);
+                ambientInterval = null;
+            }
+        }
+
+        function toggleIntroSound() {
+            isSoundEnabled = !isSoundEnabled;
+            const btn = document.getElementById('intro-sound-btn');
+            if (btn) {
+                btn.textContent = isSoundEnabled ? '🔊 Ton an' : '🔇 Ton aus';
+            }
+            if (isSoundEnabled && isIntroOpen) {
+                startAmbientLoop();
+                playTrailerPulse(440, 0.22, 'triangle', 0.06);
+            } else {
+                stopAmbientLoop();
+            }
+        }
+
+        // Interaktiver Partikel- & Netzwerk-Hintergrund für den Video-Trailer
+        (function initIntroCanvas() {
+            const canvas = document.getElementById('intro-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w, h, particles = [];
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            const count = Math.min(82, Math.floor((w * h) / 15500));
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    vx: (Math.random() - 0.5) * 0.95,
+                    vy: (Math.random() - 0.5) * 0.95,
+                    r: Math.random() * 2.3 + 1
+                });
+            }
+
+            function render() {
+                if (isIntroOpen) {
+                    ctx.clearRect(0, 0, w, h);
+                    const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+                    grad.addColorStop(0, '#0e3758');
+                    grad.addColorStop(0.55, '#071731');
+                    grad.addColorStop(1, '#020617');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+
+                    for (let i = 0; i < particles.length; i++) {
+                        const p = particles[i];
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.x < 0 || p.x > w) p.vx *= -1;
+                        if (p.y < 0 || p.y > h) p.vy *= -1;
+
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.78)';
+                        ctx.fill();
+
+                        for (let j = i + 1; j < particles.length; j++) {
+                            const p2 = particles[j];
+                            const dx = p.x - p2.x;
+                            const dy = p.y - p2.y;
+                            const dist = Math.sqrt(dx * dx + dy * dy);
+                            if (dist < 140) {
+                                ctx.beginPath();
+                                ctx.moveTo(p.x, p.y);
+                                ctx.lineTo(p2.x, p2.y);
+                                ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 140) * 0.3})`;
+                                ctx.lineWidth = 1;
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                }
+                requestAnimationFrame(render);
+            }
+            render();
+        })();
+
+        function clearIntroTimers() {
+            introTimeouts.forEach(id => clearTimeout(id));
+            introTimeouts = [];
+            if (introTimelineInterval) {
+                clearInterval(introTimelineInterval);
+                introTimelineInterval = null;
+            }
+        }
+
+        function setVideoScene(sceneNum) {
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`v-scene-${i}`);
+                if (!el) continue;
+                if (i === sceneNum) {
+                    el.classList.remove('scene-out');
+                    el.classList.add('scene-active');
+                } else if (el.classList.contains('scene-active')) {
+                    el.classList.remove('scene-active');
+                    el.classList.add('scene-out');
+                } else {
+                    el.classList.remove('scene-active', 'scene-out');
+                }
+            }
+            if (sceneNum === 3) {
+                playTrailerPulse(330, 0.35, 'triangle', 0.05);
+            } else if (sceneNum === 5) {
+                playTrailerPulse(392, 0.5, 'sine', 0.055);
+            }
+        }
+
+        function playVideoIntroSequence() {
+            clearIntroTimers();
+            const timelineBar = document.getElementById('video-timeline-bar');
+            const timecodeEl = document.getElementById('video-timecode');
+            const startTime = Date.now();
+
+            setVideoScene(1);
+            if (isSoundEnabled) startAmbientLoop();
+
+            introTimeouts.push(setTimeout(() => setVideoScene(2), 3600));
+            introTimeouts.push(setTimeout(() => setVideoScene(3), 7400));
+            introTimeouts.push(setTimeout(() => setVideoScene(4), 11000));
+            introTimeouts.push(setTimeout(() => setVideoScene(5), 14400));
+
+            introTimelineInterval = setInterval(() => {
+                const elapsed = Math.min(Date.now() - startTime, INTRO_TOTAL_MS);
+                const pct = (elapsed / INTRO_TOTAL_MS) * 100;
+                if (timelineBar) timelineBar.style.width = `${pct}%`;
+                if (timecodeEl) {
+                    const sec = Math.floor(elapsed / 1000);
+                    timecodeEl.textContent = `00:${String(sec).padStart(2, '0')} / 00:18`;
+                }
+                if (elapsed >= INTRO_TOTAL_MS) {
+                    clearInterval(introTimelineInterval);
+                    introTimelineInterval = null;
+                }
+            }, 60);
+        }
+
+        function replayVideoIntro() {
+            playVideoIntroSequence();
+        }
+
+        function startPresentation() {
+            if (!isIntroOpen) return;
+            isIntroOpen = false;
+            stopAmbientLoop();
+            clearIntroTimers();
+            introScreen.classList.add('intro-exit');
+            slides[0].classList.remove('active');
+            void slides[0].offsetWidth;
+            slides[0].classList.add('active');
+            updateUI(slides[0]);
+        }
+
+        function showIntro() {
+            isIntroOpen = true;
+            introScreen.classList.remove('intro-exit');
+            playVideoIntroSequence();
+        }
+
+        playVideoIntroSequence();
+
+        // Live-Klassen-Umfrage auf Folie 1
+        const classPoll = { low: 0, mid: 0, high: 0 };
+
+        function voteClassPoll(bucket) {
+            if (!Object.prototype.hasOwnProperty.call(classPoll, bucket)) return;
+            classPoll[bucket] += 1;
+            renderClassPoll();
+        }
+
+        function resetClassPoll() {
+            classPoll.low = 0;
+            classPoll.mid = 0;
+            classPoll.high = 0;
+            renderClassPoll();
+        }
+
+        function renderClassPoll() {
+            const total = classPoll.low + classPoll.mid + classPoll.high;
+            const totalEl = document.getElementById('live-poll-total');
+            if (totalEl) {
+                totalEl.textContent = `${total} ${total === 1 ? 'Stimme' : 'Stimmen'}`;
+            }
+
+            ['low', 'mid', 'high'].forEach(key => {
+                const count = classPoll[key];
+                const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                const barEl = document.getElementById(`poll-bar-${key}`);
+                const labelEl = document.getElementById(`poll-label-${key}`);
+                if (barEl) barEl.style.width = `${pct}%`;
+                if (labelEl) labelEl.textContent = `${count} (${pct}%)`;
+            });
+        }
+
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const totalSlides = slides.length;
+        let currentIndex = 0;
+
+        const slideIndicator = document.getElementById('slide-indicator');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const notesDrawer = document.getElementById('notes-drawer');
+        const notesText = document.getElementById('notes-text');
+        const notesTimeBadge = document.getElementById('notes-time-badge');
+        const notesBtn = document.getElementById('notes-btn');
+        const overviewModal = document.getElementById('overview-modal');
+        const overviewGrid = document.getElementById('overview-grid');
+
+        const quizState = {};
+
+        function buildOverview() {
+            overviewGrid.innerHTML = '';
+            slides.forEach((slide, idx) => {
+                const titleEl = slide.querySelector('h1, h2');
+                const title = titleEl ? titleEl.textContent.trim() : `Folie ${idx + 1}`;
+                const timeRange = slide.getAttribute('data-time') || '';
+
+                const card = document.createElement('button');
+                card.className = 'text-left p-3.5 rounded-xl bg-sky-900/80 hover:bg-sky-800 border border-sky-700 transition cursor-pointer flex flex-col justify-between gap-2';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-sky-300">Folie ${idx + 1}</span>
+                        <span class="text-sky-200/80">${timeRange}</span>
+                    </div>
+                    <div class="text-sm font-semibold text-white line-clamp-2">${title}</div>
+                `;
+                card.onclick = () => {
+                    goToSlide(idx);
+                    toggleOverview();
+                };
+                overviewGrid.appendChild(card);
+            });
+        }
+
+        function toggleOverview() {
+            overviewModal.classList.toggle('hidden');
+        }
+
+        function goToSlide(index) {
+            if (index < 0 || index >= totalSlides || index === currentIndex) return;
+
+            const direction = index > currentIndex ? 'forward' : 'backward';
+            const prevSlideEl = slides[currentIndex];
+            const nextSlideEl = slides[index];
+
+            prevSlideEl.classList.remove('active', 'from-prev', 'exit-left', 'exit-right');
+            prevSlideEl.classList.add(direction === 'forward' ? 'exit-left' : 'exit-right');
+            resetCharts(prevSlideEl);
+
+            nextSlideEl.classList.remove('from-prev', 'exit-left', 'exit-right');
+            if (direction === 'backward') {
+                nextSlideEl.classList.add('from-prev');
+            }
+
+            void nextSlideEl.offsetWidth;
+
+            currentIndex = index;
+            nextSlideEl.classList.remove('from-prev');
+            nextSlideEl.classList.add('active');
+            nextSlideEl.scrollTop = 0;
+
+            setTimeout(() => {
+                prevSlideEl.classList.remove('exit-left', 'exit-right');
+            }, 600);
+
+            updateUI(nextSlideEl);
+            animateCharts(nextSlideEl);
+            if (currentIndex === totalSlides - 1) {
+                updateQuizSummary();
+            }
+        }
+
+        function updateUI(activeSlide) {
+            slideIndicator.textContent = `${currentIndex + 1} / ${totalSlides}`;
+            progressBar.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === totalSlides - 1;
+            notesText.textContent = activeSlide.getAttribute('data-notes') || 'Keine Notizen für diese Folie.';
+            notesTimeBadge.textContent = `Richtzeit: ${activeSlide.getAttribute('data-time') || ''}`;
+        }
+
+        function nextSlide() {
+            if (currentIndex < totalSlides - 1) goToSlide(currentIndex + 1);
+        }
+
+        function prevSlide() {
+            if (currentIndex > 0) goToSlide(currentIndex - 1);
+        }
+
+        function animateCharts(slideEl) {
+            const vBars = slideEl.querySelectorAll('.v-bar');
+            const hBars = slideEl.querySelectorAll('.h-bar');
+
+            if (vBars.length > 0) {
+                setTimeout(() => {
+                    vBars.forEach(bar => {
+                        bar.style.height = bar.getAttribute('data-height');
+                    });
+                }, 160);
+            }
+
+            if (hBars.length > 0) {
+                setTimeout(() => {
+                    hBars.forEach(bar => {
+                        bar.style.width = bar.getAttribute('data-width');
+                    });
+                }, 160);
+            }
+        }
+
+        function resetCharts(slideEl) {
+            slideEl.querySelectorAll('.v-bar').forEach(bar => {
+                bar.style.height = '0%';
+            });
+            slideEl.querySelectorAll('.h-bar').forEach(bar => {
+                bar.style.width = '0%';
+            });
+        }
+
+        function replayCurrentChart() {
+            const activeSlide = slides[currentIndex];
+            const vBars = activeSlide.querySelectorAll('.v-bar');
+            const hBars = activeSlide.querySelectorAll('.h-bar');
+
+            vBars.forEach(bar => {
+                bar.style.transition = 'none';
+                bar.style.height = '0%';
+            });
+            hBars.forEach(bar => {
+                bar.style.transition = 'none';
+                bar.style.width = '0%';
+            });
+
+            void activeSlide.offsetWidth;
+
+            vBars.forEach(bar => {
+                bar.style.transition = 'height 0.95s cubic-bezier(0.22, 1, 0.36, 1)';
+                bar.style.height = bar.getAttribute('data-height');
+            });
+            hBars.forEach(bar => {
+                bar.style.transition = 'width 0.95s cubic-bezier(0.22, 1, 0.36, 1)';
+                bar.style.width = bar.getAttribute('data-width');
+            });
+        }
+
+        // Quiz-Logik (7 Fragen, je 4 Auswahlmöglichkeiten)
+        function answerQuiz(btnEl, chosenIndex) {
+            const container = btnEl.closest('[data-quiz-question]');
+            if (!container) return;
+            const qId = container.getAttribute('data-quiz-question');
+            const correctIndex = parseInt(container.getAttribute('data-correct'), 10);
+            const buttons = Array.from(container.querySelectorAll('.quiz-option'));
+            const feedback = container.querySelector('.quiz-feedback');
+
+            const isCorrect = chosenIndex === correctIndex;
+            quizState[qId] = isCorrect;
+
+            buttons.forEach((b, idx) => {
+                b.disabled = true;
+                b.classList.remove('bg-white', 'border-sky-200', 'text-slate-800');
+                if (idx === correctIndex) {
+                    b.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-950', 'ring-1', 'ring-emerald-500');
+                } else if (idx === chosenIndex && !isCorrect) {
+                    b.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-950', 'ring-1', 'ring-rose-500');
+                } else {
+                    b.classList.add('bg-sky-50/50', 'border-sky-100', 'text-slate-400');
+                }
+            });
+
+            if (feedback) {
+                feedback.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+                if (isCorrect) {
+                    feedback.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                    feedback.textContent = '✓ Richtig! Gut aufgepasst.';
+                } else {
+                    const rightLabel = buttons[correctIndex] ? buttons[correctIndex].textContent.trim() : '';
+                    feedback.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                    feedback.textContent = `✕ Falsch. Richtige Antwort: ${rightLabel}`;
+                }
+            }
+
+            updateQuizSummary();
+        }
+
+        function updateQuizSummary() {
+            const scoreEl = document.getElementById('quiz-score-display');
+            const summaryEl = document.getElementById('quiz-summary-text');
+            if (!scoreEl || !summaryEl) return;
+
+            const totalQ = 7;
+            const values = Object.values(quizState);
+            const answered = values.length;
+            const correctCount = values.filter(Boolean).length;
+
+            scoreEl.textContent = `${correctCount} von ${totalQ} richtig`;
+            if (answered === 0) {
+                summaryEl.textContent = 'Beantwortet die 7 Quiz-Fragen auf den vorherigen Folien, um euren Punktestand zu sehen.';
+            } else if (correctCount === totalQ) {
+                summaryEl.textContent = 'Perfekt! Alle 7 Fragen wurden richtig beantwortet.';
+            } else {
+                summaryEl.textContent = `${answered} von ${totalQ} Fragen beantwortet – starker Einsatz!`;
+            }
+        }
+
+        function resetAllQuiz() {
+            Object.keys(quizState).forEach(k => delete quizState[k]);
+            document.querySelectorAll('[data-quiz-question]').forEach(container => {
+                const buttons = container.querySelectorAll('.quiz-option');
+                buttons.forEach(b => {
+                    b.disabled = false;
+                    b.className = 'quiz-option text-left p-3.5 rounded-xl bg-white border border-sky-200 font-semibold text-sm sm:text-base text-slate-800 cursor-pointer';
+                });
+                const feedback = container.querySelector('.quiz-feedback');
+                if (feedback) {
+                    feedback.className = 'quiz-feedback hidden p-3 rounded-xl text-sm font-semibold border';
+                    feedback.textContent = '';
+                }
+            });
+            updateQuizSummary();
+        }
+
+        function toggleNotes() {
+            notesDrawer.classList.toggle('hidden');
+            const isOpen = !notesDrawer.classList.contains('hidden');
+            notesBtn.classList.toggle('bg-sky-600', isOpen);
+            notesBtn.classList.toggle('text-white', isOpen);
+            notesBtn.classList.toggle('border-sky-600', isOpen);
+        }
+
+        let totalSeconds = 20 * 60;
+        let timerInterval = null;
+        const timerDisplay = document.getElementById('timer-display');
+        const timerToggleBtn = document.getElementById('timer-toggle-btn');
+
+        function updateTimerDisplay() {
+            const absSec = Math.abs(totalSeconds);
+            const mins = String(Math.floor(absSec / 60)).padStart(2, '0');
+            const secs = String(absSec % 60).padStart(2, '0');
+            timerDisplay.textContent = (totalSeconds < 0 ? '-' : '') + `${mins}:${secs}`;
+
+            if (totalSeconds <= 0) {
+                timerDisplay.className = 'text-xs font-mono-tech font-bold text-rose-600 tabular-nums';
+            } else if (totalSeconds <= 180) {
+                timerDisplay.className = 'text-xs font-mono-tech font-bold text-amber-600 tabular-nums';
+            } else {
+                timerDisplay.className = 'text-xs font-mono-tech font-bold text-sky-700 tabular-nums';
+            }
+        }
+
+        function toggleTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                timerToggleBtn.textContent = 'Start';
+            } else {
+                timerToggleBtn.textContent = 'Pause';
+                timerInterval = setInterval(() => {
+                    totalSeconds--;
+                    updateTimerDisplay();
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            totalSeconds = 20 * 60;
+            timerToggleBtn.textContent = 'Start';
+            updateTimerDisplay();
+        }
+
+        function toggleFullscreen() {
+            const btn = document.getElementById('fullscreen-btn');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                    btn.textContent = 'Vollbild beenden';
+                }).catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen().then(() => {
+                    btn.textContent = 'Vollbild';
+                }).catch(() => {});
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (isIntroOpen) {
+                if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    startPresentation();
+                }
+                return;
+            }
+            if (!overviewModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') toggleOverview();
+                return;
+            }
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            const diff = touchStartX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) nextSlide();
+                else prevSlide();
+            }
+        }, { passive: true });
+
+        
+        function replayCurrentVisuals() {
+            const activeSlide = slides[currentIndex];
+            if (!activeSlide) return;
+            const items = activeSlide.querySelectorAll('.anim-item');
+            items.forEach(el => {
+                el.style.transition = 'none';
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(18px) scale(0.985)';
+            });
+            const flash = activeSlide.querySelector('.slide-flash-bar');
+            if (flash) {
+                flash.style.animation = 'none';
+                void flash.offsetWidth;
+                flash.style.animation = '';
+            }
+            void activeSlide.offsetWidth;
+            items.forEach(el => {
+                el.style.transition = '';
+                el.style.opacity = '';
+                el.style.transform = '';
+            });
+            replayCurrentChart();
+        }
+
+        window.onload = () => {
+            buildOverview();
+            updateUI(slides[0]);
+            animateCharts(slides[0]);
+            updateQuizSummary();
+            renderClassPoll();
+        };
+    </script>
+</body>
+</html>
